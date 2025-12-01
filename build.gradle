@@ -1,7 +1,10 @@
 plugins {
     id("java")
-    id("org.springframework.boot") version "4.0.0"
-    id("io.spring.dependency-management") version "1.1.7"
+    id("org.springframework.boot") version "3.4.0"
+    id("io.spring.dependency-management") version "1.1.6"
+
+    id "com.google.cloud.tools.jib" version "3.4.1" // optional
+    id "com.github.johnrengelman.processes" version "0.5.0" // needed
 }
 
 group = "com.projects"
@@ -12,16 +15,40 @@ repositories {
 }
 
 dependencies {
+    // Lombok
     compileOnly("org.projectlombok:lombok:1.18.32")
     annotationProcessor("org.projectlombok:lombok:1.18.32")
 
-    // https://mvnrepository.com/artifact/tools.jackson.core/jackson-databind
-    implementation("tools.jackson.core:jackson-databind:3.0.2")
-    implementation("org.springframework.boot:spring-boot-starter-web:4.0.0")
+    // REMOVE ALL JACKSON LINES — Spring Boot already provides correct Jackson 2
+    // implementation("com.fasterxml.jackson.core:jackson-databind")
+    // implementation("tools.jackson.core:jackson-databind")
 
-    implementation("org.springframework.boot:spring-boot-starter:4.0.0")
+    implementation("org.postgresql:postgresql")
+
+    // Spring Boot Starters
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+
+    runtimeOnly("com.h2database:h2")
+
+
+
+    // Tests
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+}
+
+import java.util.Properties
+
+def loadEnv() {
+    def props = new Properties()
+    file(".env").withInputStream { props.load(it) }
+    return props.collectEntries { key, value -> [(key): value] }
+}
+
+bootRun {
+    environment loadEnv()
 }
 
 tasks.test {

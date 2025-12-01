@@ -1,10 +1,11 @@
 package com.expense_tracker.utils;
 
 import com.expense_tracker.model.Expense;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,7 +17,7 @@ public class ExpenseDataLoader {
     private static List<Expense> expenses = new ArrayList<>();
 
     @PostConstruct
-    public void init() {
+    public void init() throws IOException {
         ObjectMapper objectMapper = new ObjectMapper();
         InputStream is = getClass().getResourceAsStream("/expenses.json");
 
